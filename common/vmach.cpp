@@ -89,7 +89,7 @@ a.unlocked = true;
 ConfMan.setBool("vmach_" + a.id, true);
 ConfMan.flushToDisk();
 debug("VMACH: UNLOCKED %s", a.id.c_str());
-return String::format("Achievement unlocked!\n\n%s (%d)", a.title.c_str(), a.points);
+return String::format("Achievement unlocked: %s (%d)", a.title.c_str(), a.points);
 }
 
 String VMAchievements::poll(VarReader *r) {
@@ -97,7 +97,7 @@ String msg;
 for (uint i = 0; i < _list.size(); i++) {
 if (!_list[i].unlocked && check(_list[i], r)) {
 if (!msg.empty())
-msg += "\n\n";
+msg += "\n";
 msg += unlock(_list[i]);
 }
 }

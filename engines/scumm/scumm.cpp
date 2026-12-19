@@ -3160,8 +3160,7 @@ void ScummEngine::scummLoop(int delta) {
 			_vmachTick = 0;
 Common::String vmmsg = _vmach.poll(&reader);
 if (!vmmsg.empty()) {
-GUI::TimedMessageDialog vmdlg(Common::U32String(vmmsg), 2500);
-runDialog(vmdlg);
+g_system->displayMessageOnOSD(Common::U32String(vmmsg));
 }
 		}
 	}
