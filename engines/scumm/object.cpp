@@ -64,6 +64,9 @@ void ScummEngine::addObjectToInventory(uint obj, uint room) {
 	dst = _res->createResource(rtInventory, slot, size);
 	assert(dst);
 	memcpy(dst, ptr, size);
+
+	const byte *vmName = getObjOrActorName(obj);
+	debug(1, "VMACH item %d = %s", (int)obj, vmName ? (const char *)vmName : "?");
 }
 
 int ScummEngine::getInventorySlot() {

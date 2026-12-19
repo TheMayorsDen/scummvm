@@ -1,0 +1,1008 @@
+{
+ "game": "tentacle",
+ "achievements": [
+  {
+   "id": "DOTT_FLYER",
+   "title": "Free Flyer",
+   "points": 1,
+   "all": [
+    {
+     "owner": 301,
+     "op": "!=",
+     "value": 15
+    },
+    {
+     "owner": 301,
+     "op": "!=",
+     "value": 0
+    }
+   ]
+  },
+  {
+   "id": "DOTT_ITEM_304",
+   "title": "Item 304",
+   "points": 1,
+   "all": [
+    {
+     "owner": 304,
+     "op": "!=",
+     "value": 15
+    },
+    {
+     "owner": 304,
+     "op": "!=",
+     "value": 0
+    }
+   ]
+  },
+  {
+   "id": "DOTT_ITEM_350",
+   "title": "Item 350",
+   "points": 1,
+   "all": [
+    {
+     "owner": 350,
+     "op": "!=",
+     "value": 15
+    },
+    {
+     "owner": 350,
+     "op": "!=",
+     "value": 0
+    }
+   ]
+  },
+  {
+   "id": "DOTT_ITEM_352",
+   "title": "Item 352",
+   "points": 1,
+   "all": [
+    {
+     "owner": 352,
+     "op": "!=",
+     "value": 15
+    },
+    {
+     "owner": 352,
+     "op": "!=",
+     "value": 0
+    }
+   ]
+  },
+  {
+   "id": "DOTT_ITEM_218",
+   "title": "Item 218",
+   "points": 1,
+   "all": [
+    {
+     "owner": 218,
+     "op": "!=",
+     "value": 15
+    },
+    {
+     "owner": 218,
+     "op": "!=",
+     "value": 0
+    }
+   ]
+  },
+  {
+   "id": "DOTT_ITEM_182",
+   "title": "Item 182",
+   "points": 1,
+   "all": [
+    {
+     "owner": 182,
+     "op": "!=",
+     "value": 15
+    },
+    {
+     "owner": 182,
+     "op": "!=",
+     "value": 0
+    }
+   ]
+  },
+  {
+   "id": "DOTT_ITEM_197",
+   "title": "Item 197",
+   "points": 1,
+   "all": [
+    {
+     "owner": 197,
+     "op": "!=",
+     "value": 15
+    },
+    {
+     "owner": 197,
+     "op": "!=",
+     "value": 0
+    }
+   ]
+  },
+  {
+   "id": "DOTT_ITEM_198",
+   "title": "Item 198",
+   "points": 1,
+   "all": [
+    {
+     "owner": 198,
+     "op": "!=",
+     "value": 15
+    },
+    {
+     "owner": 198,
+     "op": "!=",
+     "value": 0
+    }
+   ]
+  },
+  {
+   "id": "DOTT_ITEM_199",
+   "title": "Item 199",
+   "points": 1,
+   "all": [
+    {
+     "owner": 199,
+     "op": "!=",
+     "value": 15
+    },
+    {
+     "owner": 199,
+     "op": "!=",
+     "value": 0
+    }
+   ]
+  },
+  {
+   "id": "DOTT_ITEM_290",
+   "title": "Item 290",
+   "points": 1,
+   "all": [
+    {
+     "owner": 290,
+     "op": "!=",
+     "value": 15
+    },
+    {
+     "owner": 290,
+     "op": "!=",
+     "value": 0
+    }
+   ]
+  },
+  {
+   "id": "DOTT_ITEM_279",
+   "title": "Item 279",
+   "points": 1,
+   "all": [
+    {
+     "owner": 279,
+     "op": "!=",
+     "value": 15
+    },
+    {
+     "owner": 279,
+     "op": "!=",
+     "value": 0
+    }
+   ]
+  },
+  {
+   "id": "DOTT_ITEM_251",
+   "title": "Item 251",
+   "points": 1,
+   "all": [
+    {
+     "owner": 251,
+     "op": "!=",
+     "value": 15
+    },
+    {
+     "owner": 251,
+     "op": "!=",
+     "value": 0
+    }
+   ]
+  },
+  {
+   "id": "DOTT_ITEM_419",
+   "title": "Item 419",
+   "points": 1,
+   "all": [
+    {
+     "owner": 419,
+     "op": "!=",
+     "value": 15
+    },
+    {
+     "owner": 419,
+     "op": "!=",
+     "value": 0
+    }
+   ]
+  },
+  {
+   "id": "DOTT_ITEM_429",
+   "title": "Item 429",
+   "points": 1,
+   "all": [
+    {
+     "owner": 429,
+     "op": "!=",
+     "value": 15
+    },
+    {
+     "owner": 429,
+     "op": "!=",
+     "value": 0
+    }
+   ]
+  },
+  {
+   "id": "DOTT_ITEM_305",
+   "title": "Item 305",
+   "points": 1,
+   "all": [
+    {
+     "owner": 305,
+     "op": "!=",
+     "value": 15
+    },
+    {
+     "owner": 305,
+     "op": "!=",
+     "value": 0
+    }
+   ]
+  },
+  {
+   "id": "DOTT_ITEM_300",
+   "title": "Item 300",
+   "points": 1,
+   "all": [
+    {
+     "owner": 300,
+     "op": "!=",
+     "value": 15
+    },
+    {
+     "owner": 300,
+     "op": "!=",
+     "value": 0
+    }
+   ]
+  },
+  {
+   "id": "DOTT_ITEM_364",
+   "title": "Item 364",
+   "points": 1,
+   "all": [
+    {
+     "owner": 364,
+     "op": "!=",
+     "value": 15
+    },
+    {
+     "owner": 364,
+     "op": "!=",
+     "value": 0
+    }
+   ]
+  },
+  {
+   "id": "DOTT_ITEM_307",
+   "title": "Item 307",
+   "points": 1,
+   "all": [
+    {
+     "owner": 307,
+     "op": "!=",
+     "value": 15
+    },
+    {
+     "owner": 307,
+     "op": "!=",
+     "value": 0
+    }
+   ]
+  },
+  {
+   "id": "DOTT_ITEM_309",
+   "title": "Item 309",
+   "points": 1,
+   "all": [
+    {
+     "owner": 309,
+     "op": "!=",
+     "value": 15
+    },
+    {
+     "owner": 309,
+     "op": "!=",
+     "value": 0
+    }
+   ]
+  },
+  {
+   "id": "DOTT_ITEM_308",
+   "title": "Item 308",
+   "points": 1,
+   "all": [
+    {
+     "owner": 308,
+     "op": "!=",
+     "value": 15
+    },
+    {
+     "owner": 308,
+     "op": "!=",
+     "value": 0
+    }
+   ]
+  },
+  {
+   "id": "DOTT_ITEM_275",
+   "title": "Item 275",
+   "points": 1,
+   "all": [
+    {
+     "owner": 275,
+     "op": "!=",
+     "value": 15
+    },
+    {
+     "owner": 275,
+     "op": "!=",
+     "value": 0
+    }
+   ]
+  },
+  {
+   "id": "DOTT_ITEM_267",
+   "title": "Item 267",
+   "points": 1,
+   "all": [
+    {
+     "owner": 267,
+     "op": "!=",
+     "value": 15
+    },
+    {
+     "owner": 267,
+     "op": "!=",
+     "value": 0
+    }
+   ]
+  },
+  {
+   "id": "DOTT_ITEM_439",
+   "title": "Item 439",
+   "points": 1,
+   "all": [
+    {
+     "owner": 439,
+     "op": "!=",
+     "value": 15
+    },
+    {
+     "owner": 439,
+     "op": "!=",
+     "value": 0
+    }
+   ]
+  },
+  {
+   "id": "DOTT_ITEM_438",
+   "title": "Item 438",
+   "points": 1,
+   "all": [
+    {
+     "owner": 438,
+     "op": "!=",
+     "value": 15
+    },
+    {
+     "owner": 438,
+     "op": "!=",
+     "value": 0
+    }
+   ]
+  },
+  {
+   "id": "DOTT_ITEM_26",
+   "title": "Item 26",
+   "points": 1,
+   "all": [
+    {
+     "owner": 26,
+     "op": "!=",
+     "value": 15
+    },
+    {
+     "owner": 26,
+     "op": "!=",
+     "value": 0
+    }
+   ]
+  },
+  {
+   "id": "DOTT_ITEM_252",
+   "title": "Item 252",
+   "points": 1,
+   "all": [
+    {
+     "owner": 252,
+     "op": "!=",
+     "value": 15
+    },
+    {
+     "owner": 252,
+     "op": "!=",
+     "value": 0
+    }
+   ]
+  },
+  {
+   "id": "DOTT_ITEM_187",
+   "title": "Item 187",
+   "points": 1,
+   "all": [
+    {
+     "owner": 187,
+     "op": "!=",
+     "value": 15
+    },
+    {
+     "owner": 187,
+     "op": "!=",
+     "value": 0
+    }
+   ]
+  },
+  {
+   "id": "DOTT_ITEM_184",
+   "title": "Item 184",
+   "points": 1,
+   "all": [
+    {
+     "owner": 184,
+     "op": "!=",
+     "value": 15
+    },
+    {
+     "owner": 184,
+     "op": "!=",
+     "value": 0
+    }
+   ]
+  },
+  {
+   "id": "DOTT_ITEM_88",
+   "title": "Item 88",
+   "points": 1,
+   "all": [
+    {
+     "owner": 88,
+     "op": "!=",
+     "value": 15
+    },
+    {
+     "owner": 88,
+     "op": "!=",
+     "value": 0
+    }
+   ]
+  },
+  {
+   "id": "DOTT_ITEM_100",
+   "title": "Item 100",
+   "points": 1,
+   "all": [
+    {
+     "owner": 100,
+     "op": "!=",
+     "value": 15
+    },
+    {
+     "owner": 100,
+     "op": "!=",
+     "value": 0
+    }
+   ]
+  },
+  {
+   "id": "DOTT_ITEM_98",
+   "title": "Item 98",
+   "points": 1,
+   "all": [
+    {
+     "owner": 98,
+     "op": "!=",
+     "value": 15
+    },
+    {
+     "owner": 98,
+     "op": "!=",
+     "value": 0
+    }
+   ]
+  },
+  {
+   "id": "DOTT_ITEM_105",
+   "title": "Item 105",
+   "points": 1,
+   "all": [
+    {
+     "owner": 105,
+     "op": "!=",
+     "value": 15
+    },
+    {
+     "owner": 105,
+     "op": "!=",
+     "value": 0
+    }
+   ]
+  },
+  {
+   "id": "DOTT_ITEM_106",
+   "title": "Item 106",
+   "points": 1,
+   "all": [
+    {
+     "owner": 106,
+     "op": "!=",
+     "value": 15
+    },
+    {
+     "owner": 106,
+     "op": "!=",
+     "value": 0
+    }
+   ]
+  },
+  {
+   "id": "DOTT_ITEM_110",
+   "title": "Item 110",
+   "points": 1,
+   "all": [
+    {
+     "owner": 110,
+     "op": "!=",
+     "value": 15
+    },
+    {
+     "owner": 110,
+     "op": "!=",
+     "value": 0
+    }
+   ]
+  },
+  {
+   "id": "DOTT_ITEM_112",
+   "title": "Item 112",
+   "points": 1,
+   "all": [
+    {
+     "owner": 112,
+     "op": "!=",
+     "value": 15
+    },
+    {
+     "owner": 112,
+     "op": "!=",
+     "value": 0
+    }
+   ]
+  },
+  {
+   "id": "DOTT_ITEM_121",
+   "title": "Item 121",
+   "points": 1,
+   "all": [
+    {
+     "owner": 121,
+     "op": "!=",
+     "value": 15
+    },
+    {
+     "owner": 121,
+     "op": "!=",
+     "value": 0
+    }
+   ]
+  },
+  {
+   "id": "DOTT_ITEM_128",
+   "title": "Item 128",
+   "points": 1,
+   "all": [
+    {
+     "owner": 128,
+     "op": "!=",
+     "value": 15
+    },
+    {
+     "owner": 128,
+     "op": "!=",
+     "value": 0
+    }
+   ]
+  },
+  {
+   "id": "DOTT_ITEM_147",
+   "title": "Item 147",
+   "points": 1,
+   "all": [
+    {
+     "owner": 147,
+     "op": "!=",
+     "value": 15
+    },
+    {
+     "owner": 147,
+     "op": "!=",
+     "value": 0
+    }
+   ]
+  },
+  {
+   "id": "DOTT_ITEM_149",
+   "title": "Item 149",
+   "points": 1,
+   "all": [
+    {
+     "owner": 149,
+     "op": "!=",
+     "value": 15
+    },
+    {
+     "owner": 149,
+     "op": "!=",
+     "value": 0
+    }
+   ]
+  },
+  {
+   "id": "DOTT_ITEM_163",
+   "title": "Item 163",
+   "points": 1,
+   "all": [
+    {
+     "owner": 163,
+     "op": "!=",
+     "value": 15
+    },
+    {
+     "owner": 163,
+     "op": "!=",
+     "value": 0
+    }
+   ]
+  },
+  {
+   "id": "DOTT_ITEM_157",
+   "title": "Item 157",
+   "points": 1,
+   "all": [
+    {
+     "owner": 157,
+     "op": "!=",
+     "value": 15
+    },
+    {
+     "owner": 157,
+     "op": "!=",
+     "value": 0
+    }
+   ]
+  },
+  {
+   "id": "DOTT_ITEM_82",
+   "title": "Item 82",
+   "points": 1,
+   "all": [
+    {
+     "owner": 82,
+     "op": "!=",
+     "value": 15
+    },
+    {
+     "owner": 82,
+     "op": "!=",
+     "value": 0
+    }
+   ]
+  },
+  {
+   "id": "DOTT_ITEM_512",
+   "title": "Item 512",
+   "points": 1,
+   "all": [
+    {
+     "owner": 512,
+     "op": "!=",
+     "value": 15
+    },
+    {
+     "owner": 512,
+     "op": "!=",
+     "value": 0
+    }
+   ]
+  },
+  {
+   "id": "DOTT_ITEM_613",
+   "title": "Item 613",
+   "points": 1,
+   "all": [
+    {
+     "owner": 613,
+     "op": "!=",
+     "value": 15
+    },
+    {
+     "owner": 613,
+     "op": "!=",
+     "value": 0
+    }
+   ]
+  },
+  {
+   "id": "DOTT_ITEM_401",
+   "title": "Item 401",
+   "points": 1,
+   "all": [
+    {
+     "owner": 401,
+     "op": "!=",
+     "value": 15
+    },
+    {
+     "owner": 401,
+     "op": "!=",
+     "value": 0
+    }
+   ]
+  },
+  {
+   "id": "DOTT_ITEM_33",
+   "title": "Item 33",
+   "points": 1,
+   "all": [
+    {
+     "owner": 33,
+     "op": "!=",
+     "value": 15
+    },
+    {
+     "owner": 33,
+     "op": "!=",
+     "value": 0
+    }
+   ]
+  },
+  {
+   "id": "DOTT_ITEM_185",
+   "title": "Item 185",
+   "points": 1,
+   "all": [
+    {
+     "owner": 185,
+     "op": "!=",
+     "value": 15
+    },
+    {
+     "owner": 185,
+     "op": "!=",
+     "value": 0
+    }
+   ]
+  },
+  {
+   "id": "DOTT_ITEM_347",
+   "title": "Item 347",
+   "points": 1,
+   "all": [
+    {
+     "owner": 347,
+     "op": "!=",
+     "value": 15
+    },
+    {
+     "owner": 347,
+     "op": "!=",
+     "value": 0
+    }
+   ]
+  },
+  {
+   "id": "DOTT_ITEM_394",
+   "title": "Item 394",
+   "points": 1,
+   "all": [
+    {
+     "owner": 394,
+     "op": "!=",
+     "value": 15
+    },
+    {
+     "owner": 394,
+     "op": "!=",
+     "value": 0
+    }
+   ]
+  },
+  {
+   "id": "DOTT_ITEM_586",
+   "title": "Item 586",
+   "points": 1,
+   "all": [
+    {
+     "owner": 586,
+     "op": "!=",
+     "value": 15
+    },
+    {
+     "owner": 586,
+     "op": "!=",
+     "value": 0
+    }
+   ]
+  },
+  {
+   "id": "DOTT_ITEM_533",
+   "title": "Item 533",
+   "points": 1,
+   "all": [
+    {
+     "owner": 533,
+     "op": "!=",
+     "value": 15
+    },
+    {
+     "owner": 533,
+     "op": "!=",
+     "value": 0
+    }
+   ]
+  },
+  {
+   "id": "DOTT_ITEM_508",
+   "title": "Item 508",
+   "points": 1,
+   "all": [
+    {
+     "owner": 508,
+     "op": "!=",
+     "value": 15
+    },
+    {
+     "owner": 508,
+     "op": "!=",
+     "value": 0
+    }
+   ]
+  },
+  {
+   "id": "DOTT_ITEM_442",
+   "title": "Item 442",
+   "points": 1,
+   "all": [
+    {
+     "owner": 442,
+     "op": "!=",
+     "value": 15
+    },
+    {
+     "owner": 442,
+     "op": "!=",
+     "value": 0
+    }
+   ]
+  },
+  {
+   "id": "DOTT_ITEM_114",
+   "title": "Item 114",
+   "points": 1,
+   "all": [
+    {
+     "owner": 114,
+     "op": "!=",
+     "value": 15
+    },
+    {
+     "owner": 114,
+     "op": "!=",
+     "value": 0
+    }
+   ]
+  },
+  {
+   "id": "DOTT_ITEM_456",
+   "title": "Item 456",
+   "points": 1,
+   "all": [
+    {
+     "owner": 456,
+     "op": "!=",
+     "value": 15
+    },
+    {
+     "owner": 456,
+     "op": "!=",
+     "value": 0
+    }
+   ]
+  },
+  {
+   "id": "DOTT_ITEM_451",
+   "title": "Item 451",
+   "points": 1,
+   "all": [
+    {
+     "owner": 451,
+     "op": "!=",
+     "value": 15
+    },
+    {
+     "owner": 451,
+     "op": "!=",
+     "value": 0
+    }
+   ]
+  },
+  {
+   "id": "DOTT_ITEM_577",
+   "title": "Item 577",
+   "points": 1,
+   "all": [
+    {
+     "owner": 577,
+     "op": "!=",
+     "value": 15
+    },
+    {
+     "owner": 577,
+     "op": "!=",
+     "value": 0
+    }
+   ]
+  },
+  {
+   "id": "DOTT_ITEM_576",
+   "title": "Item 576",
+   "points": 1,
+   "all": [
+    {
+     "owner": 576,
+     "op": "!=",
+     "value": 15
+    },
+    {
+     "owner": 576,
+     "op": "!=",
+     "value": 0
+    }
+   ]
+  },
+  {
+   "id": "DOTT_ITEM_423",
+   "title": "Item 423",
+   "points": 1,
+   "all": [
+    {
+     "owner": 423,
+     "op": "!=",
+     "value": 15
+    },
+    {
+     "owner": 423,
+     "op": "!=",
+     "value": 0
+    }
+   ]
+  }
+ ]
+}
