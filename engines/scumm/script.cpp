@@ -1178,6 +1178,11 @@ void ScummEngine::checkAndRunSentenceScript() {
 		localParamList[1] = st.objectA;
 		localParamList[2] = st.objectB;
 
+		{
+			const byte *vmA = st.objectA ? getObjOrActorName(st.objectA) : nullptr;
+			const byte *vmB = st.objectB ? getObjOrActorName(st.objectB) : nullptr;
+			debug("VMACH sentence verb=%d A=%d (%s) B=%d (%s) ego=%d room=%d", st.verb, st.objectA, vmA ? (const char *)vmA : "-", st.objectB, vmB ? (const char *)vmB : "-", VAR(VAR_EGO), (int)_currentRoom);
+		}
 
 		if (_game.id == GID_FT && !isValidActor(localParamList[1]) && !isValidActor(localParamList[2])) {
 			// WORKAROUND for bug #2466. The buggy script clearly
