@@ -3153,6 +3153,11 @@ void ScummEngine::scummLoop(int delta) {
 	}
 	if (_scummVars) {
 		VmachReader reader(this);
+		static int vmLastRoom = -1;
+		if (_currentRoom != vmLastRoom) {
+			vmLastRoom = _currentRoom;
+			debug("VMACH room %d", (int)_currentRoom);
+		}
 #ifdef VMACH_DISCOVER
 		_vmach.dumpChanges(&reader, _numVariables);
 #endif
