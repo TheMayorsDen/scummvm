@@ -46,6 +46,7 @@ MODULE_OBJS := \
 	unicode-bidi.o \
 	ustr.o \
 	util.o \
+	vmach.o \
 	xpfloat.o \
 	zip-set.o \
 	std/std.o

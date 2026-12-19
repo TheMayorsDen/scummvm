@@ -23,7 +23,7 @@
 #define SCUMM_SCUMM_H
 
 #include "engines/engine.h"
-
+#include "common/vmach.h"
 #include "common/endian.h"
 #include "common/events.h"
 #include "common/file.h"
@@ -922,6 +922,25 @@ protected:
 	int16 _varwatch = 0;
 	int32 *_roomVars = nullptr;
 	int32 *_scummVars = nullptr;
+		Common::VMAchievements _vmach;
+	bool _vmachLoaded = false;
+	int _vmachTick = 0;
+
+	class VmachReader : public Common::VarReader {
+		int readOwner(int obj) override {
+		if (obj <= 0 || obj >= _e->_numGlobalObjects)
+				return 0;
+		return _e->getOwner(obj);
+	}
+		ScummEngine *_e;
+	public:
+		VmachReader(ScummEngine *e) : _e(e) {}
+		int readVar(int id) override {
+			if (!_e->_scummVars || id < 0 || id >= _e->_numVariables)
+				return 0;
+			return _e->readVar((uint)id);
+		}
+	};
 	byte *_bitVars = nullptr;
 
 	/* Global resource tables */

@@ -19,6 +19,7 @@
  *
  */
 
+//#define VMACH_DISCOVER
 #include "common/config-manager.h"
 #include "common/compression/clickteam.h"
 #include "common/debug-channels.h"
@@ -3145,6 +3146,25 @@ void ScummEngine_v0::scummLoop(int delta) {
 }
 
 void ScummEngine::scummLoop(int delta) {
+		if (!_vmachLoaded) {
+		_vmachLoaded = true;
+		warning("VMACH: scummLoop reached (game %s)", _game.gameid);
+		_vmach.load(Common::String(_game.gameid));
+	}
+	if (_scummVars) {
+		VmachReader reader(this);
+#ifdef VMACH_DISCOVER
+		_vmach.dumpChanges(&reader, _numVariables);
+#endif
+		if (++_vmachTick >= 30) {
+			_vmachTick = 0;
+Common::String vmmsg = _vmach.poll(&reader);
+if (!vmmsg.empty()) {
+GUI::TimedMessageDialog vmdlg(Common::U32String(vmmsg), 2500);
+runDialog(vmdlg);
+}
+		}
+	}
 	// Notify the script about how much time has passed, in jiffies
 	if (VAR_TIMER != 0xFF)
 		VAR(VAR_TIMER) = delta;
