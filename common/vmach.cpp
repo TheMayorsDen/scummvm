@@ -2,6 +2,7 @@
 #include "common/config-manager.h"
 #include "common/debug.h"
 #include "common/file.h"
+#include "common/fs.h"
 #include "common/system.h"
 #include "common/formats/json.h"
 
@@ -17,17 +18,37 @@ return 5;
 }
 
 bool VMAchievements::load(const String &gameId) {
-File f;
 String name = "vmach_" + gameId + ".json";
-if (!f.open(Path(name))) {
+SeekableReadStream *s = nullptr;
+
+// 1. Next to the game files (or anywhere in the search path)
+if (File::exists(Path(name))) {
+File *f = new File();
+if (f->open(Path(name)))
+s = f;
+else
+delete f;
+}
+
+// 2. Folder named by vmach_sets in scummvm.ini (e.g. the repo's vmach-sets folder)
+if (!s && ConfMan.hasKey("vmach_sets")) {
+FSNode node = FSNode(ConfMan.getPath("vmach_sets")).getChild(name);
+if (node.exists())
+s = node.createReadStream();
+}
+
+if (!s) {
 debug("VMACH: %s not found", name.c_str());
 return false;
 }
 
-String text;
-uint32 size = f.size();
-for (uint32 i = 0; i < size; i++)
-text += (char)f.readByte();
+uint32 size = s->size();
+char *buf = new char[size + 1];
+uint32 got = s->read(buf, size);
+buf[got] = 0;
+String text(buf);
+delete[] buf;
+delete s;
 
 JSONValue *root = JSON::parse(text.c_str());
 if (!root || !root->isObject()) {
