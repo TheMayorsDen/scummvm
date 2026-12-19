@@ -3,6 +3,6 @@
   "main": "src/index.js",
   "compatibility_date": "2026-12-01",
   "d1_databases": [
-    { "binding": "DB", "database_name": "denchievements", "database_id": "REPLACE_WITH_D1_ID" }
+    { "binding": "DB", "database_name": "denchievements", "database_id": "6856dedf-a364-4a60-9808-c3356a251368" }
   ]
 }
