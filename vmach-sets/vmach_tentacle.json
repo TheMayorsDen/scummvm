@@ -119,6 +119,209 @@
    "event": {
     "room_enter": 88
    }
+  },
+  {
+   "id": "DOTT_INK_EVERYTHING",
+   "title": "The World's Longest Joke",
+   "points": 25,
+   "event": {
+    "verb": 7,
+    "a": 251,
+    "b_groups": [
+     [
+      430
+     ],
+     [
+      428,
+      438
+     ],
+     [
+      333,
+      381,
+      380,
+      387
+     ],
+     [
+      365
+     ],
+     [
+      281,
+      282
+     ],
+     [
+      204,
+      206
+     ],
+     [
+      222,
+      233,
+      235,
+      246,
+      358,
+      377,
+      378,
+      388,
+      392
+     ],
+     [
+      47,
+      86
+     ],
+     [
+      32,
+      130
+     ],
+     [
+      49,
+      87
+     ],
+     [
+      152
+     ],
+     [
+      151
+     ],
+     [
+      340,
+      420
+     ],
+     [
+      188
+     ]
+    ],
+    "distinct": "b_group",
+    "count": "all"
+   },
+   "desc": "Use the disappearing ink on everything that gives a funny reply."
+  },
+  {
+   "id": "DOTT_NOTICE_BOARDS",
+   "title": "Read the Small Print",
+   "points": 10,
+   "event": {
+    "verb": 8,
+    "a": [
+     111,
+     219,
+     334
+    ],
+    "distinct": "a",
+    "count": "all"
+   },
+   "desc": "Look at every bulletin board in the game."
+  },
+  {
+   "id": "DOTT_ART_CRITIC",
+   "title": "Art Critic",
+   "points": 15,
+   "event": {
+    "verb": 8,
+    "a": [
+     122,
+     353,
+     355,
+     446,
+     447,
+     314,
+     536,
+     537,
+     257,
+     212,
+     214,
+     360,
+     203
+    ],
+    "distinct": "a",
+    "count": "all"
+   },
+   "desc": "Look at every picture, portrait, poster, photo and statue."
+  },
+  {
+   "id": "DOTT_COUCH_POTATO",
+   "title": "Couch Potato",
+   "points": 5,
+   "event": {
+    "verb": 7,
+    "a": [
+     278,
+     249
+    ],
+    "distinct": "a",
+    "count": "all"
+   },
+   "desc": "Use every TV set in the game."
+  },
+  {
+   "id": "DOTT_REFERENCES",
+   "title": "Easter Egg Hunter",
+   "points": 10,
+   "event": {
+    "verb": 8,
+    "a": [
+     212,
+     359
+    ],
+    "distinct": "a",
+    "count": "all"
+   },
+   "desc": "Spot the pop-culture references hidden around the house."
+  },
+  {
+   "id": "DOTT_FIREPLACES",
+   "title": "Santa Claus Syndrome",
+   "points": 10,
+   "event": {
+    "verb": 11,
+    "a": [
+     80,
+     181,
+     532
+    ],
+    "distinct": "a",
+    "count": "all"
+   },
+   "desc": "Climb into every fireplace."
+  },
+  {
+   "id": "DOTT_CHIMNEYS",
+   "title": "Chimney Sweep",
+   "points": 10,
+   "event": {
+    "verb": 11,
+    "a": [
+     168,
+     395,
+     582
+    ],
+    "distinct": "a",
+    "count": "all"
+   },
+   "desc": "Climb every chimney."
+  },
+  {
+   "id": "DOTT_CLOCKS",
+   "title": "Time on Their Hands",
+   "points": 10,
+   "event": {
+    "verb": 2,
+    "a_groups": [
+     [
+      70,
+      76,
+      77
+     ],
+     [
+      310
+     ],
+     [
+      475,
+      490
+     ]
+    ],
+    "distinct": "a_group",
+    "count": "all"
+   },
+   "desc": "Open the grandfather clock in every era."
   }
  ]
 }
