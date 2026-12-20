@@ -3152,6 +3152,16 @@ void ScummEngine::scummLoop(int delta) {
 		Common::VMAchievements::logLine(Common::String::format("VMACH ===== game %s =====", _game.gameid));
 		_vmach.load(Common::String(_game.gameid));
 	}
+	{
+		bool vmBusy = vm.cutSceneStackPointer > 0;
+		if (!vmBusy && _scummVars) {
+			if (_game.version <= 2)
+				vmBusy = isScriptRunning(2);
+			else
+				vmBusy = isScriptRunning(VAR(VAR_SENTENCE_SCRIPT));
+		}
+		Common::VMAchievements::setBusy(vmBusy);
+	}
 	Common::VMAchievements::tick();
 	if (_scummVars) {
 		VmachReader reader(this);

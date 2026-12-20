@@ -108,6 +108,11 @@ const JSONArray &orr = e["only_rooms"]->asArray();
 for (uint q = 0; q < orr.size(); q++)
 ach.ev.onlyRooms.push_back((int)orr[q]->asIntegerNumber());
 }
+if (e.contains("not_rooms") && e["not_rooms"]->isArray()) {
+const JSONArray &nrr = e["not_rooms"]->asArray();
+for (uint q = 0; q < nrr.size(); q++)
+ach.ev.forbidRooms.push_back((int)nrr[q]->asIntegerNumber());
+}
 ach.ev.count = 1;
 if (e.contains("count")) {
 if (e["count"]->isString())
@@ -221,6 +226,17 @@ static bool s_imgValid = false;
 static uint32 s_start = 0;
 static int s_lastY = -100000;
 static bool s_overlayOn = false;
+static bool s_busy = false;
+static uint32 s_freeSince = 0;
+
+void VMAchievements::setBusy(bool busy) {
+if (busy) {
+s_busy = true;
+} else if (s_busy) {
+s_busy = false;
+s_freeSince = g_system->getMillis();
+}
+}
 
 static void vmPut(Graphics::Surface &s, int x, int y, uint32 c) {
 if (x < 0 || y < 0 || x >= s.w || y >= s.h)
@@ -321,15 +337,38 @@ g_system->unlockScreen();
 return ok;
 }
 
+// Draws text into a scratch surface, then blends it onto the banner so the
+// glyphs stay fully opaque even though the banner itself has an alpha channel.
+static void vmText(Graphics::Surface &dst, const Graphics::Font *f, const String &str, int x, int y, int maxW, int r, int g, int b) {
+const Graphics::PixelFormat &fmt = dst.format;
+const int fh2 = f->getFontHeight();
+Graphics::Surface tmp;
+tmp.create(maxW, fh2, fmt);
+tmp.fillRect(Rect(0, 0, maxW, fh2), fmt.ARGBToColor(0, 0, 0, 0));
+f->drawAlphaString(&tmp, str, 0, 0, maxW, fmt.ARGBToColor(255, (uint8)r, (uint8)g, (uint8)b), Graphics::kTextAlignLeft, 0, true);
+for (int yy = 0; yy < fh2; yy++) {
+for (int xx = 0; xx < maxW; xx++) {
+uint8 a, rr, gg, bb;
+fmt.colorToARGB(tmp.getPixel(xx, yy), a, rr, gg, bb);
+if (a == 0)
+continue;
+vmBlend(dst, x + xx, y + yy, r, g, b, a);
+}
+}
+tmp.free();
+}
+
 static bool vmRender(VmToast *t) {
 Graphics::PixelFormat fmt = g_system->getOverlayFormat();
 if (fmt.aBits() == 0 || (fmt.bytesPerPixel != 2 && fmt.bytesPerPixel != 4))
 return false;
-const Graphics::Font *norm = FontMan.getFontByUsage(Graphics::FontManager::kLocalizedFont);
+const Graphics::Font *norm = FontMan.getFontByUsage(Graphics::FontManager::kBigGUIFont);
+if (!norm)
+norm = FontMan.getFontByUsage(Graphics::FontManager::kLocalizedFont);
 if (!norm)
 return false;
 const int ow = g_system->getOverlayWidth(), oh = g_system->getOverlayHeight();
-const Graphics::Font *big = (oh >= 600) ? FontMan.getFontByUsage(Graphics::FontManager::kBigGUIFont) : nullptr;
+const Graphics::Font *big = FontMan.getFontByUsage(Graphics::FontManager::kBigGUIFont);
 if (!big)
 big = norm;
 
@@ -338,13 +377,13 @@ big = norm;
 String pts = String::format("%d point%s", t->points, t->points == 1 ? "" : "s");
 String desc = t->desc.empty() ? String("Achievement unlocked") : t->desc;
 const int fh = big->getFontHeight();
-const int pad = MAX(8, fh * 2 / 3);
-const int gap = MAX(12, fh);
-const int bs = fh * 2 + 4;
+const int pad = MAX(12, fh);
+const int gap = MAX(16, fh * 3 / 2);
+const int bs = fh * 3 + 8;
 const int wTitle = big->getStringWidth(t->title);
 int wDesc = norm->getStringWidth(desc);
 const int wPts = norm->getStringWidth(pts);
-const int maxText = ow * 75 / 100 - (pad * 3 + bs);
+const int maxText = ow * 92 / 100 - (pad * 3 + bs);
 int textW = wTitle + gap + wDesc + gap + wPts;
 if (textW > maxText) {
 wDesc = MAX(40, wDesc - (textW - maxText));
@@ -363,7 +402,7 @@ s_img.fillRect(Rect(0, 0, w, h), fmt.ARGBToColor(0, 0, 0, 0));
 
 const int rad = MAX(8, h / 5);
 vmRoundRect(s_img, 0, 0, w, h, rad, 80, 80, 84, 255);
-vmRoundRect(s_img, 2, 2, w - 4, h - 4, rad - 2, 26, 26, 28, 240);
+vmRoundRect(s_img, 2, 2, w - 4, h - 4, rad - 2, 26, 26, 28, 255);
 
 // Badge
 if (t->hasBadge) {
@@ -383,9 +422,9 @@ vmRoundRect(s_img, pad, pad, bs, bs, 6, 200, 165, 50, 255);
 
 const int cy = h / 2;
 const int tx = pad + bs + pad;
-big->drawAlphaString(&s_img, t->title, tx, cy - fh / 2, wTitle, fmt.ARGBToColor(255, 255, 255, 255), Graphics::kTextAlignLeft, 0, true);
-norm->drawAlphaString(&s_img, desc, tx + wTitle + gap, cy - norm->getFontHeight() / 2, wDesc, fmt.ARGBToColor(255, 222, 200, 80), Graphics::kTextAlignLeft, 0, true);
-norm->drawAlphaString(&s_img, pts, w - pad - wPts, cy - norm->getFontHeight() / 2, wPts, fmt.ARGBToColor(255, 100, 180, 240), Graphics::kTextAlignLeft, 0, true);
+vmText(s_img, big, t->title, tx, cy - fh / 2, wTitle, 255, 255, 255);
+vmText(s_img, norm, desc, tx + wTitle + gap, cy - norm->getFontHeight() / 2, wDesc, 222, 200, 80);
+vmText(s_img, norm, pts, w - pad - wPts, cy - norm->getFontHeight() / 2, wPts, 100, 180, 240);
 return true;
 }
 
@@ -419,6 +458,9 @@ uint32 now = g_system->getMillis();
 
 if (!s_cur) {
 if (s_queue.empty() || g_system->isOverlayVisible())
+return;
+// Wait until the action (or cutscene) has finished, plus a short pause.
+if (s_busy || now - s_freeSince < 700)
 return;
 s_cur = s_queue.remove_at(0);
 if (!vmRender(s_cur)) {
@@ -680,6 +722,14 @@ if (ach.unlocked || !ach.isEvent || ach.ev.kind != 1 || ach.ev.a != obj)
 continue;
 if (ach.ev.firstRoom != -1 && s_firstRoom != ach.ev.firstRoom)
 continue;
+if (!ach.ev.forbidRooms.empty()) {
+bool bad = false;
+for (uint v = 0; v < s_visited.size(); v++)
+for (uint w = 0; w < ach.ev.forbidRooms.size(); w++)
+if (ach.ev.forbidRooms[w] == s_visited[v]) bad = true;
+if (bad)
+continue;
+}
 if (!ach.ev.onlyRooms.empty()) {
 bool ok = true;
 for (uint v = 0; v < s_visited.size() && ok; v++) {
