@@ -38,7 +38,9 @@ if (Test-Path $ini) {
     if ($idx -ge 0) {
         $add = @()
         if (-not ($lines | Select-String '^vmach_sets=')) { $add += "vmach_sets=$sets" }
-        if (-not ($lines | Select-String '^vmach_log='))  { $add += "vmach_log=$log" }
+        $lines = @($lines | Where-Object { $_ -notmatch '^vmach_log=' })
+        $add += "vmach_log=$log"
+        $idx = [array]::IndexOf($lines, '[scummvm]')
         if ($add.Count -gt 0) {
             $lines = $lines[0..$idx] + $add + $lines[($idx+1)..($lines.Count-1)]
             Set-Content $ini $lines
