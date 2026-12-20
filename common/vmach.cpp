@@ -4,6 +4,11 @@
 #include "common/file.h"
 #include "common/fs.h"
 #include "common/system.h"
+#include "common/util.h"
+#include "graphics/surface.h"
+#include "graphics/font.h"
+#include "graphics/fontman.h"
+#include "graphics/paletteman.h"
 #include "common/formats/json.h"
 
 namespace Common {
@@ -66,6 +71,7 @@ const JSONObject &a = arr[i]->asObject();
 Ach ach;
 ach.id       = a["id"]->asString();
 ach.title    = a["title"]->asString();
+ach.desc     = a.contains("desc") ? a["desc"]->asString() : String();
 ach.points   = (int)a["points"]->asIntegerNumber();
 ach.unlocked = ConfMan.hasKey("vmach_" + ach.id);
 
@@ -73,8 +79,26 @@ ach.isEvent = a.contains("event");
 if (ach.isEvent) {
 const JSONObject &e = a["event"]->asObject();
 ach.ev.verb  = e.contains("verb") ? (int)e["verb"]->asIntegerNumber() : -1;
-ach.ev.a     = e.contains("a")    ? (int)e["a"]->asIntegerNumber()    : -1;
-ach.ev.b     = e.contains("b")    ? (int)e["b"]->asIntegerNumber()    : -1;
+ach.ev.a = -1;
+ach.ev.b = -1;
+if (e.contains("a")) {
+if (e["a"]->isArray()) {
+const JSONArray &arr = e["a"]->asArray();
+for (uint k = 0; k < arr.size(); k++)
+ach.ev.anyA.push_back((int)arr[k]->asIntegerNumber());
+} else {
+ach.ev.a = (int)e["a"]->asIntegerNumber();
+}
+}
+if (e.contains("b")) {
+if (e["b"]->isArray()) {
+const JSONArray &arr = e["b"]->asArray();
+for (uint k = 0; k < arr.size(); k++)
+ach.ev.anyB.push_back((int)arr[k]->asIntegerNumber());
+} else {
+ach.ev.b = (int)e["b"]->asIntegerNumber();
+}
+}
 ach.ev.ego   = e.contains("ego")  ? (int)e["ego"]->asIntegerNumber()  : -1;
 ach.ev.room  = e.contains("room") ? (int)e["room"]->asIntegerNumber() : -1;
 ach.ev.count = e.contains("count") ? (int)e["count"]->asIntegerNumber() : 1;
@@ -83,12 +107,16 @@ if (e.contains("pickup")) {
 ach.ev.kind = 1;
 ach.ev.a = (int)e["pickup"]->asIntegerNumber();
 }
+if (e.contains("room_enter")) {
+ach.ev.kind = 2;
+ach.ev.a = (int)e["room_enter"]->asIntegerNumber();
+}
 ach.ev.either = e.contains("either") && e["either"]->isBool() && e["either"]->asBool();
 // distinct: 1 = count distinct values of A, 2 = distinct values of B
 ach.ev.distinct = 0;
 if (e.contains("distinct")) {
 String d = e["distinct"]->asString();
-ach.ev.distinct = (d == "a") ? 1 : (d == "b") ? 2 : 0;
+ach.ev.distinct = (d == "a") ? 1 : (d == "b") ? 2 : (d == "ego") ? 3 : 0;
 }
 }
 const JSONArray empty;
@@ -130,11 +158,297 @@ return false;
 return true;
 }
 
+// ---------------------------------------------------------------------------
+// Toast popup: a rounded dark box with a screenshot badge, drawn on the
+// in-game overlay. Falls back to the plain text OSD if the overlay has no
+// alpha channel.
+// ---------------------------------------------------------------------------
+struct VmToast {
+String title, desc;
+int points;
+bool hasBadge;
+Graphics::Surface badge;
+VmToast() : points(0), hasBadge(false) {}
+~VmToast() { if (hasBadge) badge.free(); }
+};
+
+static Array<VmToast *> s_queue;
+static VmToast *s_cur = nullptr;
+static Graphics::Surface s_img;
+static bool s_imgValid = false;
+static uint32 s_start = 0;
+static int s_lastY = -100000;
+static bool s_overlayOn = false;
+
+static void vmPut(Graphics::Surface &s, int x, int y, uint32 c) {
+if (x < 0 || y < 0 || x >= s.w || y >= s.h)
+return;
+void *p = s.getBasePtr(x, y);
+if (s.format.bytesPerPixel == 2)
+*(uint16 *)p = (uint16)c;
+else
+*(uint32 *)p = c;
+}
+
+static void vmBlend(Graphics::Surface &s, int x, int y, int r, int g, int b, int a) {
+if (a <= 0 || x < 0 || y < 0 || x >= s.w || y >= s.h)
+return;
+if (a > 255)
+a = 255;
+uint8 ea, er, eg, eb;
+s.format.colorToARGB(s.getPixel(x, y), ea, er, eg, eb);
+int oa = a + ea * (255 - a) / 255;
+if (oa <= 0)
+return;
+int den = oa * 255;
+int orr = (r * a * 255 + er * ea * (255 - a)) / den;
+int og  = (g * a * 255 + eg * ea * (255 - a)) / den;
+int ob  = (b * a * 255 + eb * ea * (255 - a)) / den;
+vmPut(s, x, y, s.format.ARGBToColor((uint8)oa, (uint8)orr, (uint8)og, (uint8)ob));
+}
+
+// Coverage (0..16) of pixel (px,py) by a rounded rectangle, 4x4 subsampling.
+static int vmCover(int px, int py, int x0, int y0, int w, int h, int r) {
+const int X0 = x0 * 8, Y0 = y0 * 8, X1 = (x0 + w) * 8, Y1 = (y0 + h) * 8, R = r * 8;
+int cov = 0;
+for (int sy = 0; sy < 4; sy++) {
+for (int sx = 0; sx < 4; sx++) {
+int X = px * 8 + 1 + sx * 2;
+int Y = py * 8 + 1 + sy * 2;
+if (X < X0 || X >= X1 || Y < Y0 || Y >= Y1)
+continue;
+int dx = MAX(MAX(X0 + R - X, X - (X1 - R)), 0);
+int dy = MAX(MAX(Y0 + R - Y, Y - (Y1 - R)), 0);
+if (dx * dx + dy * dy <= R * R)
+cov++;
+}
+}
+return cov;
+}
+
+static void vmRoundRect(Graphics::Surface &s, int x0, int y0, int w, int h, int r, int R, int G, int B, int A) {
+for (int y = y0; y < y0 + h; y++) {
+for (int x = x0; x < x0 + w; x++) {
+bool corner = (x < x0 + r || x >= x0 + w - r) && (y < y0 + r || y >= y0 + h - r);
+int cov = corner ? vmCover(x, y, x0, y0, w, h, r) : 16;
+if (cov > 0)
+vmBlend(s, x, y, R, G, B, A * cov / 16);
+}
+}
+}
+
+// Grab a square crop of the current game picture, converted to the overlay format.
+static bool vmCaptureBadge(Graphics::Surface &out, int size) {
+Graphics::PixelFormat of = g_system->getOverlayFormat();
+if (of.aBits() == 0 || (of.bytesPerPixel != 2 && of.bytesPerPixel != 4))
+return false;
+Graphics::Surface *scr = g_system->lockScreen();
+if (!scr)
+return false;
+bool ok = false;
+const int bpp = scr->format.bytesPerPixel;
+if (scr->w > 0 && scr->h > 0 && (bpp == 1 || bpp == 2 || bpp == 4)) {
+byte pal[256 * 3];
+if (bpp == 1)
+g_system->getPaletteManager()->grabPalette(pal, 0, 256);
+int side = scr->h * 60 / 100;
+if (side > scr->w)
+side = scr->w;
+int sx0 = (scr->w - side) / 2;
+int sy0 = scr->h * 5 / 100;
+if (sy0 + side > scr->h)
+sy0 = scr->h - side;
+out.create(size, size, of);
+for (int y = 0; y < size; y++) {
+for (int x = 0; x < size; x++) {
+int px = sx0 + x * side / size;
+int py = sy0 + y * side / size;
+uint8 r, g, b;
+if (bpp == 1) {
+byte idx = *(const byte *)scr->getBasePtr(px, py);
+r = pal[idx * 3]; g = pal[idx * 3 + 1]; b = pal[idx * 3 + 2];
+} else {
+scr->format.colorToRGB(scr->getPixel(px, py), r, g, b);
+}
+vmPut(out, x, y, of.ARGBToColor(255, r, g, b));
+}
+}
+ok = true;
+}
+g_system->unlockScreen();
+return ok;
+}
+
+static bool vmRender(VmToast *t) {
+Graphics::PixelFormat fmt = g_system->getOverlayFormat();
+if (fmt.aBits() == 0 || (fmt.bytesPerPixel != 2 && fmt.bytesPerPixel != 4))
+return false;
+const Graphics::Font *norm = FontMan.getFontByUsage(Graphics::FontManager::kLocalizedFont);
+if (!norm)
+return false;
+const int ow = g_system->getOverlayWidth(), oh = g_system->getOverlayHeight();
+const Graphics::Font *big = (oh >= 600) ? FontMan.getFontByUsage(Graphics::FontManager::kBigGUIFont) : nullptr;
+if (!big)
+big = norm;
+
+const int gap = 2;
+String pts = String::format("%d point%s", t->points, t->points == 1 ? "" : "s");
+String desc = t->desc.empty() ? String("Achievement unlocked") : t->desc;
+int tw = MAX(big->getStringWidth(t->title), MAX(norm->getStringWidth(desc), norm->getStringWidth(pts)));
+if (tw > ow / 3)
+tw = ow / 3;
+const int textH = big->getFontHeight() + norm->getFontHeight() * 2 + gap * 2;
+const int pad = MAX(6, norm->getFontHeight() / 2 + 2);
+const int bs = textH;
+const int w = pad + bs + pad + tw + pad;
+const int h = textH + pad * 2;
+
+if (s_imgValid) {
+s_img.free();
+s_imgValid = false;
+}
+s_img.create(w, h, fmt);
+s_imgValid = true;
+s_img.fillRect(Rect(0, 0, w, h), fmt.ARGBToColor(0, 0, 0, 0));
+
+const int rad = MAX(6, h / 6);
+vmRoundRect(s_img, 0, 0, w, h, rad, 80, 80, 84, 255);
+vmRoundRect(s_img, 2, 2, w - 4, h - 4, rad - 2, 26, 26, 28, 240);
+
+// Badge
+if (t->hasBadge) {
+for (int y = 0; y < bs; y++) {
+for (int x = 0; x < bs; x++) {
+int cov = vmCover(x, y, 0, 0, bs, bs, 5);
+if (cov <= 0)
+continue;
+uint8 a, r, g, b;
+fmt.colorToARGB(t->badge.getPixel(x * t->badge.w / bs, y * t->badge.h / bs), a, r, g, b);
+vmBlend(s_img, pad + x, pad + y, r, g, b, 255 * cov / 16);
+}
+}
+} else {
+vmRoundRect(s_img, pad, pad, bs, bs, 5, 200, 165, 50, 255);
+}
+
+const int tx = pad + bs + pad;
+int ty = pad;
+big->drawAlphaString(&s_img, t->title, tx, ty, tw, fmt.ARGBToColor(255, 255, 255, 255), Graphics::kTextAlignLeft, 0, true);
+ty += big->getFontHeight() + gap;
+norm->drawAlphaString(&s_img, desc, tx, ty, tw, fmt.ARGBToColor(255, 222, 200, 80), Graphics::kTextAlignLeft, 0, true);
+ty += norm->getFontHeight() + gap;
+norm->drawAlphaString(&s_img, pts, tx, ty, tw, fmt.ARGBToColor(255, 100, 180, 240), Graphics::kTextAlignLeft, 0, true);
+return true;
+}
+
+static void vmFinishToast() {
+if (s_overlayOn) {
+if (g_system->isOverlayVisible()) {
+g_system->clearOverlay();
+g_system->hideOverlay();
+}
+s_overlayOn = false;
+}
+if (s_imgValid) {
+s_img.free();
+s_imgValid = false;
+}
+delete s_cur;
+s_cur = nullptr;
+}
+
+VMAchievements::~VMAchievements() {
+vmFinishToast();
+for (uint i = 0; i < s_queue.size(); i++)
+delete s_queue[i];
+s_queue.clear();
+}
+
+// Call once per frame from the engine loop.
+void VMAchievements::tick() {
+const int IN = 350, HOLD = 4500, OUT = 350;
+uint32 now = g_system->getMillis();
+
+if (!s_cur) {
+if (s_queue.empty() || g_system->isOverlayVisible())
+return;
+s_cur = s_queue.remove_at(0);
+if (!vmRender(s_cur)) {
+g_system->displayMessageOnOSD(U32String(String::format("Achievement unlocked: %s (%d)", s_cur->title.c_str(), s_cur->points)));
+vmFinishToast();
+return;
+}
+s_start = now;
+s_lastY = -100000;
+g_system->showOverlay(false);
+s_overlayOn = true;
+}
+
+int el = (int)(now - s_start);
+if (el >= IN + HOLD + OUT) {
+vmFinishToast();
+return;
+}
+
+const int ow = g_system->getOverlayWidth();
+const int margin = MAX(8, s_img.h / 3);
+const int yShown = margin;
+const int yHidden = -s_img.h;
+int y;
+if (el < IN) {
+int p = 1000 * el / IN;
+int e = 1000 - (1000 - p) * (1000 - p) / 1000;
+y = yHidden + (yShown - yHidden) * e / 1000;
+} else if (el < IN + HOLD) {
+y = yShown;
+} else {
+int p = 1000 * (el - IN - HOLD) / OUT;
+int e = p * p / 1000;
+y = yShown + (yHidden - yShown) * e / 1000;
+}
+
+if (y != s_lastY) {
+s_lastY = y;
+int x = MAX(0, ow - s_img.w - margin);
+int srcY = 0, dstY = y, h2 = s_img.h;
+if (y < 0) {
+srcY = -y;
+dstY = 0;
+h2 = s_img.h + y;
+}
+g_system->clearOverlay();
+if (h2 > 0)
+g_system->copyRectToOverlay((const byte *)s_img.getBasePtr(0, srcY), s_img.pitch, x, dstY, s_img.w, h2);
+}
+}
+
+static void vmQueue(const String &title, const String &desc, int points, bool badge) {
+VmToast *t = new VmToast();
+t->title = title;
+t->desc = desc;
+t->points = points;
+t->hasBadge = badge && vmCaptureBadge(t->badge, 96);
+s_queue.push_back(t);
+}
+
+static bool vmIn(int v, int single, const Array<int> &set) {
+if (!set.empty()) {
+for (uint i = 0; i < set.size(); i++)
+if (set[i] == v)
+return true;
+return false;
+}
+return single == -1 || single == v;
+}
+
 String VMAchievements::unlock(Ach &a) {
 a.unlocked = true;
 ConfMan.setBool("vmach_" + a.id, true);
 ConfMan.flushToDisk();
-debug("VMACH: UNLOCKED %s", a.id.c_str());
+logLine(String::format("VMACH: UNLOCKED %s", a.id.c_str()));
+
+vmQueue(a.title, a.desc, a.points, true);
+
 return String::format("Achievement unlocked: %s (%d)", a.title.c_str(), a.points);
 }
 
@@ -165,9 +479,9 @@ const Event &e = ach.ev;
 if (e.verb != -1 && e.verb != verb) continue;
 if (e.ego  != -1 && e.ego  != ego)  continue;
 if (e.room != -1 && e.room != room) continue;
-bool match = (e.a == -1 || e.a == a) && (e.b == -1 || e.b == b);
+bool match = vmIn(a, e.a, e.anyA) && vmIn(b, e.b, e.anyB);
 if (!match && e.either)
-match = (e.a == -1 || e.a == b) && (e.b == -1 || e.b == a);
+match = vmIn(b, e.a, e.anyA) && vmIn(a, e.b, e.anyB);
 if (!match)
 continue;
 
@@ -178,7 +492,7 @@ done = true;
 String key = "vmach_cnt_" + ach.id;
 String saved = ConfMan.hasKey(key) ? ConfMan.get(key) : String();
 if (e.distinct) {
-int v = (e.distinct == 1) ? a : b;
+int v = (e.distinct == 1) ? a : (e.distinct == 2) ? b : ego;
 String tok = String::format("%d", v);
 String padded = "," + saved + ",";
 if (padded.find("," + tok + ",") == String::npos) {
@@ -191,14 +505,18 @@ n = 1;
 for (uint k = 0; k < saved.size(); k++)
 if (saved[k] == ',') n++;
 }
-debug("VMACH: %s progress %d/%d", ach.id.c_str(), n, e.count);
+logLine(String::format("VMACH: %s progress %d/%d", ach.id.c_str(), n, e.count));
 done = n >= e.count;
+if (!done && (e.count <= 10 || n % 10 == 0))
+vmQueue(ach.title, String::format("Progress: %d/%d", n, e.count), ach.points, false);
 } else {
 int n = saved.empty() ? 0 : (int)saved.asUint64();
 n++;
 ConfMan.set(key, String::format("%d", n));
-debug("VMACH: %s progress %d/%d", ach.id.c_str(), n, e.count);
+logLine(String::format("VMACH: %s progress %d/%d", ach.id.c_str(), n, e.count));
 done = n >= e.count;
+if (!done && (e.count <= 10 || n % 10 == 0))
+vmQueue(ach.title, String::format("Progress: %d/%d", n, e.count), ach.points, false);
 }
 ConfMan.flushToDisk();
 }
@@ -242,6 +560,19 @@ String n((const char *)name);
 while (!n.empty() && n.lastChar() == '@')
 n.deleteLastChar();
 return n.empty() ? String("-") : n;
+}
+
+String VMAchievements::onRoom(int room) {
+String msg;
+for (uint i = 0; i < _list.size(); i++) {
+Ach &ach = _list[i];
+if (ach.unlocked || !ach.isEvent || ach.ev.kind != 2 || ach.ev.a != room)
+continue;
+if (!msg.empty())
+msg += "\n";
+msg += unlock(ach);
+}
+return msg;
 }
 
 String VMAchievements::onPickup(int obj) {

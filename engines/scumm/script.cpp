@@ -1176,9 +1176,7 @@ void ScummEngine::checkAndRunSentenceScript() {
 		Common::VMAchievements::logLine(vmLine);
 	}
 	{
-	Common::String vmEvMsg = _vmach.onSentence(st.verb, st.objectA, st.objectB, VAR(VAR_EGO), (int)_currentRoom);
-	if (!vmEvMsg.empty())
-		g_system->displayMessageOnOSD(Common::U32String(vmEvMsg));
+	_vmach.onSentence(st.verb, st.objectA, st.objectB, VAR(VAR_EGO), (int)_currentRoom);
 	}
 
 	if (_game.version <= 2) {

@@ -15,16 +15,19 @@ virtual int readOwner(int obj) { return 0; }
 
 class VMAchievements {
 public:
+~VMAchievements();
 struct Cond { int var; int op; int value; bool owner; };
-struct Event { int kind; int verb, a, b, ego, room; bool either; int distinct; int count; };
-struct Ach  { String id, title; int points; Array<Cond> all; bool unlocked; bool isEvent; Event ev; };
+struct Event { int kind; int verb, a, b, ego, room; Array<int> anyA, anyB; bool either; int distinct; int count; };
+struct Ach  { String id, title, desc; int points; Array<Cond> all; bool unlocked; bool isEvent; Event ev; };
 
 bool load(const String &gameId);
 static void logLine(const String &s);
+static void tick();
 static String cleanName(const unsigned char *name);
 String poll(VarReader *r);
 String onSentence(int verb, int a, int b, int ego, int room);
 String onPickup(int obj);
+String onRoom(int room);
 void dumpChanges(VarReader *r, int maxVar);
 
 private:

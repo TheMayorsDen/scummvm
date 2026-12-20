@@ -3152,22 +3152,21 @@ void ScummEngine::scummLoop(int delta) {
 		Common::VMAchievements::logLine(Common::String::format("VMACH ===== game %s =====", _game.gameid));
 		_vmach.load(Common::String(_game.gameid));
 	}
+	Common::VMAchievements::tick();
 	if (_scummVars) {
 		VmachReader reader(this);
 		static int vmLastRoom = -1;
 		if (_currentRoom != vmLastRoom) {
 			vmLastRoom = _currentRoom;
 			Common::VMAchievements::logLine(Common::String::format("VMACH room %d", (int)_currentRoom));
+			_vmach.onRoom((int)_currentRoom);
 		}
 #ifdef VMACH_DISCOVER
 		_vmach.dumpChanges(&reader, _numVariables);
 #endif
 		if (++_vmachTick >= 30) {
 			_vmachTick = 0;
-Common::String vmmsg = _vmach.poll(&reader);
-if (!vmmsg.empty()) {
-g_system->displayMessageOnOSD(Common::U32String(vmmsg));
-}
+_vmach.poll(&reader);
 		}
 	}
 	// Notify the script about how much time has passed, in jiffies
