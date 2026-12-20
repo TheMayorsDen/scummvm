@@ -19,6 +19,7 @@
  *
  */
 
+#include "common/system.h"
 #include "scumm/actor.h"
 #include "scumm/bomp.h"
 #include "scumm/charset.h"
@@ -67,6 +68,9 @@ void ScummEngine::addObjectToInventory(uint obj, uint room) {
 
 	const byte *vmName = getObjOrActorName(obj);
 	debug(1, "VMACH item %d = %s", (int)obj, vmName ? (const char *)vmName : "?");
+	Common::String vmPickMsg = _vmach.onPickup((int)obj);
+	if (!vmPickMsg.empty())
+		g_system->displayMessageOnOSD(Common::U32String(vmPickMsg));
 }
 
 int ScummEngine::getInventorySlot() {

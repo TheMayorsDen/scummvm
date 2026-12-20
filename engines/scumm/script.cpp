@@ -1168,6 +1168,17 @@ void ScummEngine::checkAndRunSentenceScript() {
 		if (st.preposition && st.objectB == st.objectA)
 			return;
 
+	{
+	const byte *vmA = st.objectA ? getObjOrActorName(st.objectA) : nullptr;
+	const byte *vmB = st.objectB ? getObjOrActorName(st.objectB) : nullptr;
+	debug("VMACH sentence verb=%d A=%d (%s) B=%d (%s) ego=%d room=%d", st.verb, st.objectA, vmA ? (const char *)vmA : "-", st.objectB, vmB ? (const char *)vmB : "-", VAR(VAR_EGO), (int)_currentRoom);
+	}
+	{
+	Common::String vmEvMsg = _vmach.onSentence(st.verb, st.objectA, st.objectB, VAR(VAR_EGO), (int)_currentRoom);
+	if (!vmEvMsg.empty())
+		g_system->displayMessageOnOSD(Common::U32String(vmEvMsg));
+	}
+
 	if (_game.version <= 2) {
 		VAR(VAR_ACTIVE_VERB) = st.verb;
 		VAR(VAR_ACTIVE_OBJECT1) = st.objectA;
@@ -1177,17 +1188,6 @@ void ScummEngine::checkAndRunSentenceScript() {
 		localParamList[0] = st.verb;
 		localParamList[1] = st.objectA;
 		localParamList[2] = st.objectB;
-
-		{
-			const byte *vmA = st.objectA ? getObjOrActorName(st.objectA) : nullptr;
-			const byte *vmB = st.objectB ? getObjOrActorName(st.objectB) : nullptr;
-			debug("VMACH sentence verb=%d A=%d (%s) B=%d (%s) ego=%d room=%d", st.verb, st.objectA, vmA ? (const char *)vmA : "-", st.objectB, vmB ? (const char *)vmB : "-", VAR(VAR_EGO), (int)_currentRoom);
-		}
-		{
-			Common::String vmEvMsg = _vmach.onSentence(st.verb, st.objectA, st.objectB, VAR(VAR_EGO), (int)_currentRoom);
-			if (!vmEvMsg.empty())
-				g_system->displayMessageOnOSD(Common::U32String(vmEvMsg));
-		}
 
 		if (_game.id == GID_FT && !isValidActor(localParamList[1]) && !isValidActor(localParamList[2])) {
 			// WORKAROUND for bug #2466. The buggy script clearly

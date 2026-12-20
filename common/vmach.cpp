@@ -78,6 +78,11 @@ ach.ev.b     = e.contains("b")    ? (int)e["b"]->asIntegerNumber()    : -1;
 ach.ev.ego   = e.contains("ego")  ? (int)e["ego"]->asIntegerNumber()  : -1;
 ach.ev.room  = e.contains("room") ? (int)e["room"]->asIntegerNumber() : -1;
 ach.ev.count = e.contains("count") ? (int)e["count"]->asIntegerNumber() : 1;
+ach.ev.kind = 0;
+if (e.contains("pickup")) {
+ach.ev.kind = 1;
+ach.ev.a = (int)e["pickup"]->asIntegerNumber();
+}
 ach.ev.either = e.contains("either") && e["either"]->isBool() && e["either"]->asBool();
 // distinct: 1 = count distinct values of A, 2 = distinct values of B
 ach.ev.distinct = 0;
@@ -154,7 +159,7 @@ int tmp = a; a = b; b = tmp;
 String msg;
 for (uint i = 0; i < _list.size(); i++) {
 Ach &ach = _list[i];
-if (ach.unlocked || !ach.isEvent)
+if (ach.unlocked || !ach.isEvent || ach.ev.kind != 0)
 continue;
 const Event &e = ach.ev;
 if (e.verb != -1 && e.verb != verb) continue;
@@ -202,6 +207,19 @@ if (!msg.empty())
 msg += "\n";
 msg += unlock(ach);
 }
+}
+return msg;
+}
+
+String VMAchievements::onPickup(int obj) {
+String msg;
+for (uint i = 0; i < _list.size(); i++) {
+Ach &ach = _list[i];
+if (ach.unlocked || !ach.isEvent || ach.ev.kind != 1 || ach.ev.a != obj)
+continue;
+if (!msg.empty())
+msg += "\n";
+msg += unlock(ach);
 }
 return msg;
 }
