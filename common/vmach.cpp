@@ -101,7 +101,34 @@ ach.ev.b = (int)e["b"]->asIntegerNumber();
 }
 ach.ev.ego   = e.contains("ego")  ? (int)e["ego"]->asIntegerNumber()  : -1;
 ach.ev.room  = e.contains("room") ? (int)e["room"]->asIntegerNumber() : -1;
-ach.ev.count = e.contains("count") ? (int)e["count"]->asIntegerNumber() : 1;
+ach.ev.countAll = false;
+ach.ev.count = 1;
+if (e.contains("count")) {
+if (e["count"]->isString())
+ach.ev.countAll = true;
+else
+ach.ev.count = (int)e["count"]->asIntegerNumber();
+}
+if (e.contains("a_groups")) {
+const JSONArray &gA = e["a_groups"]->asArray();
+for (uint k = 0; k < gA.size(); k++) {
+const JSONArray &ga2 = gA[k]->asArray();
+Array<int> grpA;
+for (uint m = 0; m < ga2.size(); m++)
+grpA.push_back((int)ga2[m]->asIntegerNumber());
+ach.ev.groupsA.push_back(grpA);
+}
+}
+if (e.contains("b_groups")) {
+const JSONArray &gB = e["b_groups"]->asArray();
+for (uint k = 0; k < gB.size(); k++) {
+const JSONArray &gb2 = gB[k]->asArray();
+Array<int> grpB;
+for (uint m = 0; m < gb2.size(); m++)
+grpB.push_back((int)gb2[m]->asIntegerNumber());
+ach.ev.groupsB.push_back(grpB);
+}
+}
 ach.ev.kind = 0;
 if (e.contains("pickup")) {
 ach.ev.kind = 1;
@@ -116,7 +143,16 @@ ach.ev.either = e.contains("either") && e["either"]->isBool() && e["either"]->as
 ach.ev.distinct = 0;
 if (e.contains("distinct")) {
 String d = e["distinct"]->asString();
-ach.ev.distinct = (d == "a") ? 1 : (d == "b") ? 2 : (d == "ego") ? 3 : 0;
+ach.ev.distinct = (d == "a") ? 1 : (d == "b") ? 2 : (d == "ego") ? 3 : (d == "a_group") ? 4 : (d == "b_group") ? 5 : 0;
+}
+if (ach.ev.countAll) {
+switch (ach.ev.distinct) {
+case 1: ach.ev.count = (int)ach.ev.anyA.size(); break;
+case 2: ach.ev.count = (int)ach.ev.anyB.size(); break;
+case 4: ach.ev.count = (int)ach.ev.groupsA.size(); break;
+case 5: ach.ev.count = (int)ach.ev.groupsB.size(); break;
+default: break;
+}
 }
 }
 const JSONArray empty;
@@ -437,6 +473,14 @@ t->hasBadge = badge && vmCaptureBadge(t->badge, 96);
 s_queue.push_back(t);
 }
 
+static int vmGroup(int v, const Array< Array<int> > &groups) {
+for (uint i = 0; i < groups.size(); i++)
+for (uint j = 0; j < groups[i].size(); j++)
+if (groups[i][j] == v)
+return (int)i;
+return -1;
+}
+
 static bool vmIn(int v, int single, const Array<int> &set) {
 if (!set.empty()) {
 for (uint i = 0; i < set.size(); i++)
@@ -485,8 +529,11 @@ const Event &e = ach.ev;
 if (e.verb != -1 && e.verb != verb) continue;
 if (e.ego  != -1 && e.ego  != ego)  continue;
 if (e.room != -1 && e.room != room) continue;
-bool match = vmIn(a, e.a, e.anyA) && vmIn(b, e.b, e.anyB);
-if (!match && e.either)
+int ga = -1, gb = -1;
+bool okA = e.groupsA.empty() ? vmIn(a, e.a, e.anyA) : ((ga = vmGroup(a, e.groupsA)) >= 0);
+bool okB = e.groupsB.empty() ? vmIn(b, e.b, e.anyB) : ((gb = vmGroup(b, e.groupsB)) >= 0);
+bool match = okA && okB;
+if (!match && e.either && e.groupsA.empty() && e.groupsB.empty())
 match = vmIn(b, e.a, e.anyA) && vmIn(a, e.b, e.anyB);
 if (!match)
 continue;
@@ -498,7 +545,7 @@ done = true;
 String key = "vmach_cnt_" + ach.id;
 String saved = ConfMan.hasKey(key) ? ConfMan.get(key) : String();
 if (e.distinct) {
-int v = (e.distinct == 1) ? a : (e.distinct == 2) ? b : ego;
+int v = (e.distinct == 1) ? a : (e.distinct == 2) ? b : (e.distinct == 3) ? ego : (e.distinct == 4) ? ga : gb;
 String tok = String::format("%d", v);
 String padded = "," + saved + ",";
 if (padded.find("," + tok + ",") == String::npos) {
@@ -513,7 +560,7 @@ if (saved[k] == ',') n++;
 }
 logLine(String::format("VMACH: %s progress %d/%d", ach.id.c_str(), n, e.count));
 done = n >= e.count;
-if (!done && (e.count <= 10 || n % 10 == 0))
+if (!done && (e.distinct || e.count <= 10 || n % 10 == 0))
 vmQueue(ach.title, String::format("Progress: %d/%d", n, e.count), ach.points, false);
 } else {
 int n = saved.empty() ? 0 : (int)saved.asUint64();
@@ -521,7 +568,7 @@ n++;
 ConfMan.set(key, String::format("%d", n));
 logLine(String::format("VMACH: %s progress %d/%d", ach.id.c_str(), n, e.count));
 done = n >= e.count;
-if (!done && (e.count <= 10 || n % 10 == 0))
+if (!done && (e.distinct || e.count <= 10 || n % 10 == 0))
 vmQueue(ach.title, String::format("Progress: %d/%d", n, e.count), ach.points, false);
 }
 ConfMan.flushToDisk();
