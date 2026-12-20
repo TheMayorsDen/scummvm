@@ -3160,6 +3160,14 @@ void ScummEngine::scummLoop(int delta) {
 			vmLastRoom = _currentRoom;
 			Common::VMAchievements::logLine(Common::String::format("VMACH room %d", (int)_currentRoom));
 			_vmach.onRoom((int)_currentRoom);
+			for (int vmI = 1; vmI < _numLocalObjects; vmI++) {
+				if (_objs[vmI].obj_nr > 0) {
+					const byte *vmN = getObjOrActorName(_objs[vmI].obj_nr);
+					if (vmN && *vmN)
+						Common::VMAchievements::logLine(Common::String::format("VMACH roomobj room=%d id=%d (%s) state=%d",
+							(int)_currentRoom, (int)_objs[vmI].obj_nr, Common::VMAchievements::cleanName(vmN).c_str(), getState(_objs[vmI].obj_nr)));
+				}
+			}
 		}
 #ifdef VMACH_DISCOVER
 		_vmach.dumpChanges(&reader, _numVariables);

@@ -545,11 +545,37 @@ debug("%s", s.c_str());
 if (!s_logTried) {
 s_logTried = true;
 if (ConfMan.hasKey("vmach_log")) {
+Path lp = ConfMan.getPath("vmach_log");
+// Keep what earlier sessions wrote, so nothing is lost between runs.
+String old;
+{
+FSNode node(lp);
+if (node.exists()) {
+SeekableReadStream *rs = node.createReadStream();
+if (rs) {
+uint32 sz = rs->size();
+if (sz > 0 && sz < 16 * 1024 * 1024) {
+char *buf = new char[sz + 1];
+uint32 got = rs->read(buf, sz);
+buf[got] = 0;
+old = String(buf, got);
+delete[] buf;
+}
+delete rs;
+}
+}
+}
 DumpFile *f = new DumpFile();
-if (f->open(ConfMan.getPath("vmach_log"), true))
+if (f->open(lp, true)) {
 s_logFile = f;
-else
+if (!old.empty()) {
+f->writeString(old);
+if (old.lastChar() != '\n')
+f->writeByte('\n');
+}
+} else {
 delete f;
+}
 }
 }
 if (s_logFile) {

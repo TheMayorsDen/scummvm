@@ -25,6 +25,10 @@ cmd /c "git pull origin achievements 2>&1"
 if ($LASTEXITCODE -ne 0) { Stop-Here "git pull failed. Copy the text above and send it to Claude." }
 
 Write-Host ""
+Write-Host "== Saving your play data ==" -ForegroundColor Cyan
+& (Join-Path $repo "denchievements\client\archive.ps1")
+
+Write-Host ""
 Write-Host "== 2/4 Checking ScummVM settings ==" -ForegroundColor Cyan
 if (Test-Path $ini) {
     $lines = Get-Content $ini
