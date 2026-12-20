@@ -102,6 +102,12 @@ ach.ev.b = (int)e["b"]->asIntegerNumber();
 ach.ev.ego   = e.contains("ego")  ? (int)e["ego"]->asIntegerNumber()  : -1;
 ach.ev.room  = e.contains("room") ? (int)e["room"]->asIntegerNumber() : -1;
 ach.ev.countAll = false;
+ach.ev.firstRoom = e.contains("first_room") ? (int)e["first_room"]->asIntegerNumber() : -1;
+if (e.contains("only_rooms") && e["only_rooms"]->isArray()) {
+const JSONArray &orr = e["only_rooms"]->asArray();
+for (uint q = 0; q < orr.size(); q++)
+ach.ev.onlyRooms.push_back((int)orr[q]->asIntegerNumber());
+}
 ach.ev.count = 1;
 if (e.contains("count")) {
 if (e["count"]->isString())
@@ -641,8 +647,20 @@ n.deleteLastChar();
 return n.empty() ? String("-") : n;
 }
 
+static Array<int> s_visited;
+static int s_firstRoom = -1;
+
 String VMAchievements::onRoom(int room) {
 String msg;
+if (s_firstRoom == -1)
+s_firstRoom = room;
+{
+bool seen = false;
+for (uint v = 0; v < s_visited.size(); v++)
+if (s_visited[v] == room) seen = true;
+if (!seen)
+s_visited.push_back(room);
+}
 for (uint i = 0; i < _list.size(); i++) {
 Ach &ach = _list[i];
 if (ach.unlocked || !ach.isEvent || ach.ev.kind != 2 || ach.ev.a != room)
@@ -660,6 +678,19 @@ for (uint i = 0; i < _list.size(); i++) {
 Ach &ach = _list[i];
 if (ach.unlocked || !ach.isEvent || ach.ev.kind != 1 || ach.ev.a != obj)
 continue;
+if (ach.ev.firstRoom != -1 && s_firstRoom != ach.ev.firstRoom)
+continue;
+if (!ach.ev.onlyRooms.empty()) {
+bool ok = true;
+for (uint v = 0; v < s_visited.size() && ok; v++) {
+bool allowed = false;
+for (uint w = 0; w < ach.ev.onlyRooms.size(); w++)
+if (ach.ev.onlyRooms[w] == s_visited[v]) allowed = true;
+if (!allowed) ok = false;
+}
+if (!ok)
+continue;
+}
 if (!msg.empty())
 msg += "\n";
 msg += unlock(ach);

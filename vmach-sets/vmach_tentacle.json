@@ -187,6 +187,9 @@
      ],
      [
       188
+     ],
+     [
+      253
      ]
     ],
     "distinct": "b_group",
@@ -322,6 +325,34 @@
     "count": "all"
    },
    "desc": "Open the grandfather clock in every era."
+  },
+  {
+   "id": "DOTT_PLANS_FAST",
+   "title": "Straight to the Point",
+   "points": 10,
+   "desc": "Grab the Super Battery plans before leaving the basement.",
+   "event": {
+    "pickup": 218,
+    "first_room": 61,
+    "only_rooms": [
+     61,
+     0,
+     34,
+     69,
+     29
+    ]
+   }
+  },
+  {
+   "id": "DOTT_BELL",
+   "title": "Customer Service Nightmare",
+   "points": 10,
+   "desc": "Ring the reception bell 100 times.",
+   "event": {
+    "verb": 7,
+    "a": 312,
+    "count": 100
+   }
   }
  ]
 }
