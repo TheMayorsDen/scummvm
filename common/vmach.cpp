@@ -211,6 +211,39 @@ msg += unlock(ach);
 return msg;
 }
 
+static DumpFile *s_logFile = nullptr;
+static bool s_logTried = false;
+
+// Writes to the Output window and, if "vmach_log" is set in scummvm.ini,
+// to that file as well. The file is created once per ScummVM run.
+void VMAchievements::logLine(const String &s) {
+debug("%s", s.c_str());
+if (!s_logTried) {
+s_logTried = true;
+if (ConfMan.hasKey("vmach_log")) {
+DumpFile *f = new DumpFile();
+if (f->open(ConfMan.getPath("vmach_log"), true))
+s_logFile = f;
+else
+delete f;
+}
+}
+if (s_logFile) {
+s_logFile->writeString(s);
+s_logFile->writeByte('\n');
+s_logFile->flush();
+}
+}
+
+String VMAchievements::cleanName(const unsigned char *name) {
+if (!name)
+return String("-");
+String n((const char *)name);
+while (!n.empty() && n.lastChar() == '@')
+n.deleteLastChar();
+return n.empty() ? String("-") : n;
+}
+
 String VMAchievements::onPickup(int obj) {
 String msg;
 for (uint i = 0; i < _list.size(); i++) {

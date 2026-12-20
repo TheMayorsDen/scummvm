@@ -67,7 +67,7 @@ void ScummEngine::addObjectToInventory(uint obj, uint room) {
 	memcpy(dst, ptr, size);
 
 	const byte *vmName = getObjOrActorName(obj);
-	debug(1, "VMACH item %d = %s", (int)obj, vmName ? (const char *)vmName : "?");
+	Common::VMAchievements::logLine(Common::String::format("VMACH item %d = %s", (int)obj, Common::VMAchievements::cleanName(vmName).c_str()));
 	Common::String vmPickMsg = _vmach.onPickup((int)obj);
 	if (!vmPickMsg.empty())
 		g_system->displayMessageOnOSD(Common::U32String(vmPickMsg));

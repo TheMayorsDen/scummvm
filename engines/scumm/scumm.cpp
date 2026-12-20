@@ -3149,6 +3149,7 @@ void ScummEngine::scummLoop(int delta) {
 		if (!_vmachLoaded) {
 		_vmachLoaded = true;
 		warning("VMACH: scummLoop reached (game %s)", _game.gameid);
+		Common::VMAchievements::logLine(Common::String::format("VMACH ===== game %s =====", _game.gameid));
 		_vmach.load(Common::String(_game.gameid));
 	}
 	if (_scummVars) {
@@ -3156,7 +3157,7 @@ void ScummEngine::scummLoop(int delta) {
 		static int vmLastRoom = -1;
 		if (_currentRoom != vmLastRoom) {
 			vmLastRoom = _currentRoom;
-			debug("VMACH room %d", (int)_currentRoom);
+			Common::VMAchievements::logLine(Common::String::format("VMACH room %d", (int)_currentRoom));
 		}
 #ifdef VMACH_DISCOVER
 		_vmach.dumpChanges(&reader, _numVariables);

@@ -20,6 +20,8 @@ struct Event { int kind; int verb, a, b, ego, room; bool either; int distinct; i
 struct Ach  { String id, title; int points; Array<Cond> all; bool unlocked; bool isEvent; Event ev; };
 
 bool load(const String &gameId);
+static void logLine(const String &s);
+static String cleanName(const unsigned char *name);
 String poll(VarReader *r);
 String onSentence(int verb, int a, int b, int ego, int room);
 String onPickup(int obj);

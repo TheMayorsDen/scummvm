@@ -1168,10 +1168,12 @@ void ScummEngine::checkAndRunSentenceScript() {
 		if (st.preposition && st.objectB == st.objectA)
 			return;
 
-	{
-	const byte *vmA = st.objectA ? getObjOrActorName(st.objectA) : nullptr;
-	const byte *vmB = st.objectB ? getObjOrActorName(st.objectB) : nullptr;
-	debug("VMACH sentence verb=%d A=%d (%s) B=%d (%s) ego=%d room=%d", st.verb, st.objectA, vmA ? (const char *)vmA : "-", st.objectB, vmB ? (const char *)vmB : "-", VAR(VAR_EGO), (int)_currentRoom);
+	if (st.verb != 12) { // 12 = walk, too noisy to log
+		Common::String vmLine = Common::String::format("VMACH sentence verb=%d A=%d (%s) B=%d (%s) ego=%d room=%d",
+			st.verb, st.objectA, Common::VMAchievements::cleanName(st.objectA ? getObjOrActorName(st.objectA) : nullptr).c_str(),
+			st.objectB, Common::VMAchievements::cleanName(st.objectB ? getObjOrActorName(st.objectB) : nullptr).c_str(),
+			VAR(VAR_EGO), (int)_currentRoom);
+		Common::VMAchievements::logLine(vmLine);
 	}
 	{
 	Common::String vmEvMsg = _vmach.onSentence(st.verb, st.objectA, st.objectB, VAR(VAR_EGO), (int)_currentRoom);
