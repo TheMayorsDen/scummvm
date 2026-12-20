@@ -83,18 +83,18 @@ ach.ev.a = -1;
 ach.ev.b = -1;
 if (e.contains("a")) {
 if (e["a"]->isArray()) {
-const JSONArray &arr = e["a"]->asArray();
-for (uint k = 0; k < arr.size(); k++)
-ach.ev.anyA.push_back((int)arr[k]->asIntegerNumber());
+const JSONArray &arrA = e["a"]->asArray();
+for (uint k = 0; k < arrA.size(); k++)
+ach.ev.anyA.push_back((int)arrA[k]->asIntegerNumber());
 } else {
 ach.ev.a = (int)e["a"]->asIntegerNumber();
 }
 }
 if (e.contains("b")) {
 if (e["b"]->isArray()) {
-const JSONArray &arr = e["b"]->asArray();
-for (uint k = 0; k < arr.size(); k++)
-ach.ev.anyB.push_back((int)arr[k]->asIntegerNumber());
+const JSONArray &arrB = e["b"]->asArray();
+for (uint k = 0; k < arrB.size(); k++)
+ach.ev.anyB.push_back((int)arrB[k]->asIntegerNumber());
 } else {
 ach.ev.b = (int)e["b"]->asIntegerNumber();
 }

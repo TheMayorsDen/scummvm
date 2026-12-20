@@ -21,7 +21,7 @@ if ($dirty) {
     Write-Host "Local edits found; saving them aside first."
     git stash push -u -m "auto-stash before update" | Out-Host
 }
-git pull origin achievements 2>&1 | Out-Host
+cmd /c "git pull origin achievements 2>&1"
 if ($LASTEXITCODE -ne 0) { Stop-Here "git pull failed. Copy the text above and send it to Claude." }
 
 Write-Host ""
