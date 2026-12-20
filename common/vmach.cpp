@@ -291,17 +291,25 @@ const Graphics::Font *big = (oh >= 600) ? FontMan.getFontByUsage(Graphics::FontM
 if (!big)
 big = norm;
 
-const int gap = 2;
+// One wide banner, everything on a single line:
+// [badge]  Title   description                      N points
 String pts = String::format("%d point%s", t->points, t->points == 1 ? "" : "s");
 String desc = t->desc.empty() ? String("Achievement unlocked") : t->desc;
-int tw = MAX(big->getStringWidth(t->title), MAX(norm->getStringWidth(desc), norm->getStringWidth(pts)));
-if (tw > ow / 3)
-tw = ow / 3;
-const int textH = big->getFontHeight() + norm->getFontHeight() * 2 + gap * 2;
-const int pad = MAX(6, norm->getFontHeight() / 2 + 2);
-const int bs = textH;
-const int w = pad + bs + pad + tw + pad;
-const int h = textH + pad * 2;
+const int fh = big->getFontHeight();
+const int pad = MAX(8, fh * 2 / 3);
+const int gap = MAX(12, fh);
+const int bs = fh * 2 + 4;
+const int wTitle = big->getStringWidth(t->title);
+int wDesc = norm->getStringWidth(desc);
+const int wPts = norm->getStringWidth(pts);
+const int maxText = ow * 75 / 100 - (pad * 3 + bs);
+int textW = wTitle + gap + wDesc + gap + wPts;
+if (textW > maxText) {
+wDesc = MAX(40, wDesc - (textW - maxText));
+textW = wTitle + gap + wDesc + gap + wPts;
+}
+const int w = pad + bs + pad + textW + pad;
+const int h = bs + pad * 2;
 
 if (s_imgValid) {
 s_img.free();
@@ -311,7 +319,7 @@ s_img.create(w, h, fmt);
 s_imgValid = true;
 s_img.fillRect(Rect(0, 0, w, h), fmt.ARGBToColor(0, 0, 0, 0));
 
-const int rad = MAX(6, h / 6);
+const int rad = MAX(8, h / 5);
 vmRoundRect(s_img, 0, 0, w, h, rad, 80, 80, 84, 255);
 vmRoundRect(s_img, 2, 2, w - 4, h - 4, rad - 2, 26, 26, 28, 240);
 
@@ -319,7 +327,7 @@ vmRoundRect(s_img, 2, 2, w - 4, h - 4, rad - 2, 26, 26, 28, 240);
 if (t->hasBadge) {
 for (int y = 0; y < bs; y++) {
 for (int x = 0; x < bs; x++) {
-int cov = vmCover(x, y, 0, 0, bs, bs, 5);
+int cov = vmCover(x, y, 0, 0, bs, bs, 6);
 if (cov <= 0)
 continue;
 uint8 a, r, g, b;
@@ -328,16 +336,14 @@ vmBlend(s_img, pad + x, pad + y, r, g, b, 255 * cov / 16);
 }
 }
 } else {
-vmRoundRect(s_img, pad, pad, bs, bs, 5, 200, 165, 50, 255);
+vmRoundRect(s_img, pad, pad, bs, bs, 6, 200, 165, 50, 255);
 }
 
+const int cy = h / 2;
 const int tx = pad + bs + pad;
-int ty = pad;
-big->drawAlphaString(&s_img, t->title, tx, ty, tw, fmt.ARGBToColor(255, 255, 255, 255), Graphics::kTextAlignLeft, 0, true);
-ty += big->getFontHeight() + gap;
-norm->drawAlphaString(&s_img, desc, tx, ty, tw, fmt.ARGBToColor(255, 222, 200, 80), Graphics::kTextAlignLeft, 0, true);
-ty += norm->getFontHeight() + gap;
-norm->drawAlphaString(&s_img, pts, tx, ty, tw, fmt.ARGBToColor(255, 100, 180, 240), Graphics::kTextAlignLeft, 0, true);
+big->drawAlphaString(&s_img, t->title, tx, cy - fh / 2, wTitle, fmt.ARGBToColor(255, 255, 255, 255), Graphics::kTextAlignLeft, 0, true);
+norm->drawAlphaString(&s_img, desc, tx + wTitle + gap, cy - norm->getFontHeight() / 2, wDesc, fmt.ARGBToColor(255, 222, 200, 80), Graphics::kTextAlignLeft, 0, true);
+norm->drawAlphaString(&s_img, pts, w - pad - wPts, cy - norm->getFontHeight() / 2, wPts, fmt.ARGBToColor(255, 100, 180, 240), Graphics::kTextAlignLeft, 0, true);
 return true;
 }
 
@@ -391,7 +397,7 @@ return;
 }
 
 const int ow = g_system->getOverlayWidth();
-const int margin = MAX(8, s_img.h / 3);
+const int margin = MAX(8, s_img.h / 5);
 const int yShown = margin;
 const int yHidden = -s_img.h;
 int y;
@@ -409,7 +415,7 @@ y = yShown + (yHidden - yShown) * e / 1000;
 
 if (y != s_lastY) {
 s_lastY = y;
-int x = MAX(0, ow - s_img.w - margin);
+int x = MAX(0, (ow - s_img.w) / 2);
 int srcY = 0, dstY = y, h2 = s_img.h;
 if (y < 0) {
 srcY = -y;
