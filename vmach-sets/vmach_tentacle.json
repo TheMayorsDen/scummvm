@@ -1003,6 +1003,79 @@
      "value": 0
     }
    ]
+  },
+  {
+   "id": "DOTT_FAMILY_BUSINESS",
+   "title": "The Family Business",
+   "points": 5,
+   "event": {
+    "verb": 7,
+    "a": 432,
+    "room": 42
+   }
+  },
+  {
+   "id": "DOTT_INK_GUARD",
+   "title": "A Little Goes a Long Way",
+   "points": 5,
+   "event": {
+    "verb": 7,
+    "a": 251,
+    "b": 510
+   }
+  },
+  {
+   "id": "DOTT_WORST_CHEMIST",
+   "title": "World's Worst Chemist",
+   "points": 5,
+   "event": {
+    "verb": 7,
+    "a": 350,
+    "b": 251,
+    "either": true
+   }
+  },
+  {
+   "id": "DOTT_PROPERTY_DAMAGE",
+   "title": "Property Damage",
+   "points": 5,
+   "event": {
+    "verb": 7,
+    "a": 709,
+    "b": 186
+   }
+  },
+  {
+   "id": "DOTT_CRUEL",
+   "title": "That's Just Cruel",
+   "points": 5,
+   "event": {
+    "verb": 7,
+    "a": 508,
+    "b": 0,
+    "ego": 2
+   }
+  },
+  {
+   "id": "DOTT_NOT_AN_ARTIST",
+   "title": "Not Quite an Artist",
+   "points": 5,
+   "event": {
+    "verb": 7,
+    "a": 350,
+    "b": 157,
+    "either": true
+   }
+  },
+  {
+   "id": "DOTT_CHEW_GUM",
+   "title": "Can't Win and Chew Gum",
+   "points": 5,
+   "event": {
+    "verb": 7,
+    "a": 182,
+    "b": 333
+   }
   }
  ]
 }

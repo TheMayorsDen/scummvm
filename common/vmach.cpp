@@ -69,7 +69,25 @@ ach.title    = a["title"]->asString();
 ach.points   = (int)a["points"]->asIntegerNumber();
 ach.unlocked = ConfMan.hasKey("vmach_" + ach.id);
 
-const JSONArray &cs = a["all"]->asArray();
+ach.isEvent = a.contains("event");
+if (ach.isEvent) {
+const JSONObject &e = a["event"]->asObject();
+ach.ev.verb  = e.contains("verb") ? (int)e["verb"]->asIntegerNumber() : -1;
+ach.ev.a     = e.contains("a")    ? (int)e["a"]->asIntegerNumber()    : -1;
+ach.ev.b     = e.contains("b")    ? (int)e["b"]->asIntegerNumber()    : -1;
+ach.ev.ego   = e.contains("ego")  ? (int)e["ego"]->asIntegerNumber()  : -1;
+ach.ev.room  = e.contains("room") ? (int)e["room"]->asIntegerNumber() : -1;
+ach.ev.count = e.contains("count") ? (int)e["count"]->asIntegerNumber() : 1;
+ach.ev.either = e.contains("either") && e["either"]->isBool() && e["either"]->asBool();
+// distinct: 1 = count distinct values of A, 2 = distinct values of B
+ach.ev.distinct = 0;
+if (e.contains("distinct")) {
+String d = e["distinct"]->asString();
+ach.ev.distinct = (d == "a") ? 1 : (d == "b") ? 2 : 0;
+}
+}
+const JSONArray empty;
+const JSONArray &cs = a.contains("all") ? a["all"]->asArray() : empty;
 for (uint j = 0; j < cs.size(); j++) {
 const JSONObject &c = cs[j]->asObject();
 Cond cd;
@@ -87,6 +105,8 @@ return true;
 }
 
 bool VMAchievements::check(const Ach &a, VarReader *r) {
+if (a.isEvent)
+return false;
 for (uint i = 0; i < a.all.size(); i++) {
 int v = a.all[i].owner ? r->readOwner(a.all[i].var) : r->readVar(a.all[i].var);
 int t = a.all[i].value;
@@ -120,6 +140,67 @@ if (!_list[i].unlocked && check(_list[i], r)) {
 if (!msg.empty())
 msg += "\n";
 msg += unlock(_list[i]);
+}
+}
+return msg;
+}
+
+String VMAchievements::onSentence(int verb, int a, int b, int ego, int room) {
+// Verb 80 is the reversed form of "Use" (Use B with A).
+if (verb == 80) {
+verb = 7;
+int tmp = a; a = b; b = tmp;
+}
+String msg;
+for (uint i = 0; i < _list.size(); i++) {
+Ach &ach = _list[i];
+if (ach.unlocked || !ach.isEvent)
+continue;
+const Event &e = ach.ev;
+if (e.verb != -1 && e.verb != verb) continue;
+if (e.ego  != -1 && e.ego  != ego)  continue;
+if (e.room != -1 && e.room != room) continue;
+bool match = (e.a == -1 || e.a == a) && (e.b == -1 || e.b == b);
+if (!match && e.either)
+match = (e.a == -1 || e.a == b) && (e.b == -1 || e.b == a);
+if (!match)
+continue;
+
+bool done = false;
+if (e.count <= 1 && !e.distinct) {
+done = true;
+} else {
+String key = "vmach_cnt_" + ach.id;
+String saved = ConfMan.hasKey(key) ? ConfMan.get(key) : String();
+if (e.distinct) {
+int v = (e.distinct == 1) ? a : b;
+String tok = String::format("%d", v);
+String padded = "," + saved + ",";
+if (padded.find("," + tok + ",") == String::npos) {
+saved += (saved.empty() ? "" : ",") + tok;
+ConfMan.set(key, saved);
+}
+int n = 0;
+if (!saved.empty()) {
+n = 1;
+for (uint k = 0; k < saved.size(); k++)
+if (saved[k] == ',') n++;
+}
+debug("VMACH: %s progress %d/%d", ach.id.c_str(), n, e.count);
+done = n >= e.count;
+} else {
+int n = saved.empty() ? 0 : (int)saved.asUint64();
+n++;
+ConfMan.set(key, String::format("%d", n));
+debug("VMACH: %s progress %d/%d", ach.id.c_str(), n, e.count);
+done = n >= e.count;
+}
+ConfMan.flushToDisk();
+}
+if (done) {
+if (!msg.empty())
+msg += "\n";
+msg += unlock(ach);
 }
 }
 return msg;
