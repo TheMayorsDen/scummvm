@@ -1,4 +1,59 @@
 {
  "game": "maniac",
- "achievements": []
+ "achievements": [
+  {
+   "id": "MM_FRONT_KEY",
+   "title": "Under the Doormat",
+   "points": 1,
+   "desc": "Pick up the front door key.",
+   "event": {
+    "pickup": 55
+   }
+  },
+  {
+   "id": "MM_CHAINSAW",
+   "title": "Chainsaw Etiquette",
+   "points": 3,
+   "desc": "Pick up the chainsaw.",
+   "event": {
+    "pickup": 94
+   }
+  },
+  {
+   "id": "MM_SILVER_KEY",
+   "title": "Silver Lining",
+   "points": 3,
+   "desc": "Find the silver key.",
+   "event": {
+    "pickup": 158
+   }
+  },
+  {
+   "id": "MM_YELLOW_KEY",
+   "title": "Mellow Yellow",
+   "points": 3,
+   "desc": "Find the yellow key.",
+   "event": {
+    "pickup": 215
+   }
+  },
+  {
+   "id": "MM_SMALL_KEY",
+   "title": "Small Key, Big Problems",
+   "points": 3,
+   "desc": "Find the small key.",
+   "event": {
+    "pickup": 107
+   }
+  },
+  {
+   "id": "MM_HAMSTER",
+   "title": "Rodent Acquisition",
+   "points": 3,
+   "desc": "Get hold of the hamster.",
+   "event": {
+    "pickup": 34
+   }
+  }
+ ]
 }
